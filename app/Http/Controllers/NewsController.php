@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\News;
-use App\Models\Gallery; // <-- IMPORT MODEL GALLERY
+use App\Models\Gallery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -28,41 +28,42 @@ class NewsController extends Controller
             'content' => 'required',
             'category' => 'required|string',
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'attachment' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,zip|max:10240', // Maks 10MB
         ]);
 
         // 1. Upload Gambar Berita
         $imagePath = $request->file('image')->store('news_images', 'public');
 
+        // 2. Upload Lampiran (Jika ada)
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('news_attachments', 'public');
+        }
+
         $slug = Str::slug($request->input('title'));
 
-        // 2. Simpan Berita
+        // 3. Simpan Berita
         News::create([
             'title' => $request->input('title'),
             'slug' => $slug,
             'content' => $request->input('content'),
             'category' => $request->input('category'),
             'image_path' => $imagePath,
+            'attachment_path' => $attachmentPath, // Simpan path file
         ]);
 
-        // ========================================================
-        // FITUR BARU: OTOMATIS MASUK KE GALERI
-        // ========================================================
-        // Kita salin file gambar agar jika berita dihapus, galeri tetap aman
+        // FITUR OTOMATIS KE GALERI
         $galleryFilename = 'copy_' . basename($imagePath);
         $galleryPath = 'galleries/' . $galleryFilename;
-
-        // Copy file fisik
         Storage::disk('public')->copy($imagePath, $galleryPath);
 
-        // Buat data di tabel galleries
         Gallery::create([
-            'title' => $request->input('title'), // Judul sama dengan berita
+            'title' => $request->input('title'),
             'description' => 'Dokumentasi dari Berita: ' . $request->input('title'),
             'image_path' => $galleryPath,
         ]);
-        // ========================================================
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diterbitkan dan masuk Galeri!');
+        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diterbitkan!');
     }
 
     public function edit(News $news)
@@ -77,6 +78,7 @@ class NewsController extends Controller
             'content' => 'required',
             'category' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'attachment' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,zip|max:10240',
         ]);
 
         $dataToUpdate = [
@@ -86,14 +88,21 @@ class NewsController extends Controller
             'category' => $request->input('category'),
         ];
 
+        // Update Gambar
         if ($request->hasFile('image')) {
             if ($news->image_path) {
                 Storage::disk('public')->delete($news->image_path);
             }
             $dataToUpdate['image_path'] = $request->file('image')->store('news_images', 'public');
+        }
 
-            // OPSIONAL: Kalau mau update galeri juga saat edit gambar berita,
-            // logikanya bisa ditambahkan di sini, tapi biasanya cukup saat create saja.
+        // Update Lampiran
+        if ($request->hasFile('attachment')) {
+            // Hapus lampiran lama jika ada
+            if ($news->attachment_path) {
+                Storage::disk('public')->delete($news->attachment_path);
+            }
+            $dataToUpdate['attachment_path'] = $request->file('attachment')->store('news_attachments', 'public');
         }
 
         $news->update($dataToUpdate);
@@ -103,9 +112,16 @@ class NewsController extends Controller
 
     public function destroy(News $news)
     {
+        // Hapus Gambar
         if ($news->image_path) {
             Storage::disk('public')->delete($news->image_path);
         }
+        
+        // Hapus Lampiran
+        if ($news->attachment_path) {
+            Storage::disk('public')->delete($news->attachment_path);
+        }
+
         $news->delete();
 
         return redirect()->route('admin.news.index')->with('success', 'Berita berhasil dihapus.');

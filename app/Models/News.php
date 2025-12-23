@@ -25,6 +25,7 @@ class News extends Model
         'content',      // Isi berita (dari CKEditor)
         'category',     // Kategori: 'kegiatan', 'sidang', 'terbaru'
         'image_path',   // Path/lokasi file gambar thumbnail
+        'attachment_path', // Tambahkan ini
     ];
 
     /**

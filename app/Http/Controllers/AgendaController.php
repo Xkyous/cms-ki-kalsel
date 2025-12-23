@@ -4,21 +4,70 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage; // <-- PENTING: Jangan lupa import Storage
+use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AgendaController extends Controller
 {
     /**
-     * Menampilkan daftar semua agenda.
+     * ===============================
+     * HALAMAN INDEX (ADMIN)
+     * ===============================
      */
-    public function index()
+    public function index(Request $request)
     {
-        $agendas = Agenda::orderBy('start_time', 'desc')->get();
-        return view('admin.agendas.index', compact('agendas'));
+        $query = Agenda::query();
+
+        if ($request->filled('tanggal')) {
+            $query->whereDate('start_time', $request->tanggal);
+        }
+
+        if ($request->filled('bulan')) {
+            $query->whereMonth('start_time', $request->bulan);
+        }
+
+        if ($request->filled('tahun')) {
+            $query->whereYear('start_time', $request->tahun);
+        }
+
+        // DATA
+        $agendaKomisioner = (clone $query)
+            ->where('category', 'Agenda Komisioner')
+            ->orderBy('start_time', 'desc')
+            ->get();
+
+        $jadwalSidang = (clone $query)
+            ->where('category', 'Jadwal Sidang')
+            ->orderBy('start_time', 'desc')
+            ->get();
+
+        // STATISTIK
+        $totalAgenda = (clone $query)->count();
+
+        $totalAgendaKomisioner = (clone $query)
+            ->where('category', 'Agenda Komisioner')
+            ->count();
+
+        $totalJadwalSidang = (clone $query)
+            ->where('category', 'Jadwal Sidang')
+            ->count();
+
+        $agendaHariIni = Agenda::whereDate('start_time', now()->toDateString())->count();
+
+        return view('admin.agendas.index', compact(
+            'agendaKomisioner',
+            'jadwalSidang',
+            'totalAgenda',
+            'totalAgendaKomisioner',
+            'totalJadwalSidang',
+            'agendaHariIni'
+        ));
     }
 
     /**
-     * Menampilkan form untuk membuat agenda baru.
+     * ===============================
+     * FORM TAMBAH
+     * ===============================
      */
     public function create()
     {
@@ -26,48 +75,46 @@ class AgendaController extends Controller
     }
 
     /**
-     * Menyimpan agenda baru ke database.
+     * ===============================
+     * SIMPAN DATA
+     * ===============================
      */
     public function store(Request $request)
     {
-        // 1. Validasi input
         $request->validate([
-            'title' => 'required|string|max:255',
-            'category' => 'required|string',
-            'location' => 'required|string|max:255',
-            'start_time' => 'required|date',
-            'end_time' => 'nullable|date|after_or_equal:start_time',
+            'title'       => 'required|string|max:255',
+            'category'    => 'required|string',
+            'location'    => 'required|string|max:255',
+            'start_time'  => 'required|date',
+            'end_time'    => 'nullable|date|after_or_equal:start_time',
             'description' => 'nullable|string',
-            // Validasi File: Boleh kosong, harus PDF/Gambar, Max 5MB
-            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'file'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
-        // Siapkan data untuk disimpan
-        $data = [
-            'title' => $request->input('title'),
-            'category' => $request->input('category'),
-            'location' => $request->input('location'),
-            'start_time' => $request->input('start_time'),
-            'end_time' => $request->input('end_time'),
-            'description' => $request->input('description'),
-        ];
+        $data = $request->only([
+            'title',
+            'category',
+            'location',
+            'start_time',
+            'end_time',
+            'description',
+        ]);
 
-        // 2. Cek apakah ada file di-upload
         if ($request->hasFile('file')) {
-            // Simpan file ke storage/app/public/agendas
-            $filePath = $request->file('file')->store('agendas', 'public');
-            // Masukkan path file ke array data
-            $data['file_path'] = $filePath;
+            $data['file_path'] = $request->file('file')->store('agendas', 'public');
         }
 
-        // 3. Simpan ke database
         Agenda::create($data);
 
-        return redirect()->route('admin.agendas.index')->with('success', 'Agenda berhasil ditambahkan.');
+        return redirect()
+            ->route('admin.agendas.index')
+            ->with('success', 'Agenda berhasil ditambahkan.');
     }
 
     /**
-     * Menampilkan form edit.
+     * ===============================
+     * FORM EDIT
+     * ===============================
      */
     public function edit(Agenda $agenda)
     {
@@ -75,62 +122,114 @@ class AgendaController extends Controller
     }
 
     /**
-     * Menyimpan perubahan dari form edit.
+     * ===============================
+     * UPDATE DATA
+     * ===============================
      */
     public function update(Request $request, Agenda $agenda)
     {
-        // 1. Validasi input
         $request->validate([
-            'title' => 'required|string|max:255',
-            'category' => 'required|string',
-            'location' => 'required|string|max:255',
-            'start_time' => 'required|date',
-            'end_time' => 'nullable|date|after_or_equal:start_time',
+            'title'       => 'required|string|max:255',
+            'category'    => 'required|string',
+            'location'    => 'required|string|max:255',
+            'start_time'  => 'required|date',
+            'end_time'    => 'nullable|date|after_or_equal:start_time',
             'description' => 'nullable|string',
-            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'file'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
-        // Siapkan data dasar
-        $data = [
-            'title' => $request->input('title'),
-            'category' => $request->input('category'),
-            'location' => $request->input('location'),
-            'start_time' => $request->input('start_time'),
-            'end_time' => $request->input('end_time'),
-            'description' => $request->input('description'),
-        ];
+        $data = $request->only([
+            'title',
+            'category',
+            'location',
+            'start_time',
+            'end_time',
+            'description',
+        ]);
 
-        // 2. Cek apakah ada file BARU di-upload
         if ($request->hasFile('file')) {
-            // Hapus file LAMA jika ada
             if ($agenda->file_path) {
                 Storage::disk('public')->delete($agenda->file_path);
             }
 
-            // Upload file BARU
-            $filePath = $request->file('file')->store('agendas', 'public');
-            $data['file_path'] = $filePath;
+            $data['file_path'] = $request->file('file')->store('agendas', 'public');
         }
 
-        // 3. Update database
         $agenda->update($data);
 
-        return redirect()->route('admin.agendas.index')->with('success', 'Agenda berhasil diperbarui.');
+        return redirect()
+            ->route('admin.agendas.index')
+            ->with('success', 'Agenda berhasil diperbarui.');
     }
 
     /**
-     * Menghapus agenda dari database.
+     * ===============================
+     * HAPUS DATA
+     * ===============================
      */
     public function destroy(Agenda $agenda)
     {
-        // 1. Hapus file fisik dari storage jika ada
         if ($agenda->file_path) {
             Storage::disk('public')->delete($agenda->file_path);
         }
 
-        // 2. Hapus data record dari database
         $agenda->delete();
 
-        return redirect()->route('admin.agendas.index')->with('success', 'Agenda berhasil dihapus.');
+        return redirect()
+            ->route('admin.agendas.index')
+            ->with('success', 'Agenda berhasil dihapus.');
+    }
+
+    /**
+     * ===============================
+     * EXPORT PDF (PREVIEW / DOWNLOAD)
+     * ===============================
+     */
+    public function exportPdf(Request $request)
+    {
+        $query = Agenda::query();
+
+        if ($request->filled('tanggal')) {
+            $query->whereDate('start_time', $request->tanggal);
+        }
+
+        if ($request->filled('bulan')) {
+            $query->whereMonth('start_time', $request->bulan);
+        }
+
+        if ($request->filled('tahun')) {
+            $query->whereYear('start_time', $request->tahun);
+        }
+
+        $agendaKomisioner = (clone $query)
+            ->where('category', 'Agenda Komisioner')
+            ->orderBy('start_time', 'asc')
+            ->get();
+
+        $jadwalSidang = (clone $query)
+            ->where('category', 'Jadwal Sidang')
+            ->orderBy('start_time', 'asc')
+            ->get();
+
+        // INFO FILTER UNTUK HEADER PDF
+        $filterInfo = [
+            'tanggal' => $request->tanggal,
+            'bulan'   => $request->bulan,
+            'tahun'   => $request->tahun,
+            'cetak'   => now()->translatedFormat('d F Y'),
+        ];
+
+        $pdf = Pdf::loadView(
+            'admin.agendas.export_pdf',
+            compact('agendaKomisioner', 'jadwalSidang', 'filterInfo')
+        )->setPaper('A4', 'landscape');
+
+        // 👉 JIKA DOWNLOAD
+        if ($request->has('download')) {
+            return $pdf->download('laporan-agenda.pdf');
+        }
+
+        // 👉 DEFAULT: PREVIEW
+        return $pdf->stream('laporan-agenda.pdf');
     }
 }

@@ -1,0 +1,27 @@
+
+Membuat Website CMS Komisi Informasi Prov.Kalsel
+yang dinami dan statis
+
+Membuat tampilan frontend
+1. membuat navbar yang berisi :
+* logo Komisi Informasi dan text KOMISI INFORMASI Provisi Kalimantan Selatan
+* Beranda
+* Profil di dalamnya ada Profil Komisioner, Struktur Komisioner, Tentang, Visi Misi, Struktur Sekretariat
+* Agenda di dalamnya ada Agenda Komisioner, Jadwal Sidang 
+* Berita
+* Laporan di dalamnya ada Laporan Kinerja, Laporan Evaluasi KIP, Laporan KIP
+* Regulasi di dalamnya ada Undang-Undang, Peraturan Pemerintah, Peraturan Daerah
+* Info Publik di dalamnya ada Putusan, Informasi Berkala, DIPA  
+* Galeri
+
+Membuat tampilan Backend/admin
+1. membuat 3 role untuk login berupa, SuperAdmin, Admin, Editor
+2. membuat sidebar untuk penginputan agar bisa di tampilkan di frontend
+Sidebar Manajemen:
+Profil Komisi Informasi
+Berita / Informasi Publik
+Dokumen (PDF, SK, dll)
+Galeri (foto)
+Berita 
+Agenda
+membuat/menambahakan User & Role (Admin, Editor)

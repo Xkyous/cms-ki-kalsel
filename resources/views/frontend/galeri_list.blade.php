@@ -1,5 +1,5 @@
 <x-frontend-layout :page_title="$page_title">
-
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg" x-data="{ showModal: false, activeMedia: '', activeType: '', activeTitle: '' }">
         <div class="p-6 md:p-12 text-gray-900">
 
@@ -86,5 +86,5 @@
             </div>
         </div>
     </div>
-
+    </div>
 </x-frontend-layout>

@@ -25,10 +25,17 @@
                         </select>
                     </div>
 
-                    {{-- Gambar Thumbnail --}}
+                    {{-- Gambar Utama --}}
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Gambar Utama</label>
                         <input type="file" name="image" class="mt-1 block w-full" required>
+                    </div>
+
+                    {{-- Lampiran File (Opsional) --}}
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Lampiran Dokumen (Opsional - PDF/Doc/Zip)</label>
+                        <input type="file" name="attachment" class="mt-1 block w-full border border-gray-300 rounded-md p-1 shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                        <p class="mt-1 text-xs text-gray-500">Format: pdf, doc, docx, zip (Maks. 10MB)</p>
                     </div>
 
                     {{-- Konten (CKEditor) --}}

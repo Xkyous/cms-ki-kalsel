@@ -59,6 +59,13 @@ class HalamanController extends Controller
         return view('frontend.news_index', ['allNews' => $allNews, 'page_title' => 'Berita & Kegiatan']);
     }
 
+    // Tambahkan di dalam HalamanController
+    public function renderDinamis($slug)
+    {
+        // Menggunakan method private showPage yang sudah kamu punya di Controller tersebut
+        return $this->showPage($slug);
+    }
+    
     public function detailBerita($slug)
     {
         $news = News::where('slug', $slug)->firstOrFail();
@@ -116,16 +123,46 @@ class HalamanController extends Controller
     }
 
     // === AGENDA ===
-    public function agendaKomisioner()
+    public function agendaKomisioner(Request $request)
     {
-        $agendas = Agenda::where('category', 'Agenda Komisioner')->orderBy('start_time', 'asc')->get();
-        return view('frontend.agenda_komisioner', ['agendas' => $agendas, 'page_title' => 'Agenda Komisioner']);
+        $agendas = Agenda::where('category', 'Agenda Komisioner')
+            ->when($request->tanggal, fn ($q) =>
+                $q->whereDate('start_time', $request->tanggal)
+            )
+            ->when($request->bulan, fn ($q) =>
+                $q->whereMonth('start_time', $request->bulan)
+            )
+            ->orderBy('start_time', 'desc')
+            ->paginate(5)
+            ->withQueryString(); // ← PENTING
+
+        return view('frontend.agenda_komisioner', [
+            'page_title' => 'Agenda Komisioner',
+            'agendas' => $agendas
+        ]);
     }
 
-    public function jadwalSidang()
+
+    public function jadwalSidang(Request $request)
     {
-        return $this->showPage('jadwal-sidang');
+        $agendas = Agenda::where('category', 'Jadwal Sidang')
+            ->when($request->tanggal, fn ($q) =>
+                $q->whereDate('start_time', $request->tanggal)
+            )
+            ->when($request->bulan, fn ($q) =>
+                $q->whereMonth('start_time', $request->bulan)
+            )
+            ->orderBy('start_time', 'desc')
+            ->paginate(5)
+            ->withQueryString();
+
+        return view('frontend.jadwal_sidang', [
+            'page_title' => 'Jadwal Sidang',
+            'agendas' => $agendas
+        ]);
     }
+
+
 
     // === LAPORAN & REGULASI & INFO PUBLIK ===
     public function laporanKinerja() { return $this->showDocumentList('laporan-kinerja', 'Laporan Perkembangan Kinerja'); }

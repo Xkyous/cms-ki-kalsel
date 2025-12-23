@@ -56,6 +56,16 @@
                         <p class="text-xs text-gray-500 mt-1">Biarkan kosong jika tidak ingin mengganti gambar.</p>
                     </div>
 
+                    {{-- Lampiran File (Opsional) --}}
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Lampiran File (PDF/Doc/Zip - Opsional)</label>
+                        <input type="file" name="attachment" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+    
+                        @if(isset($news) && $news->attachment_path)
+                            <p class="mt-2 text-xs text-gray-500">File saat ini: <a href="{{ asset('storage/' . $news->attachment_path) }}" target="_blank" class="text-indigo-600 underline">Lihat Lampiran</a></p>
+                        @endif
+                    </div>
+
                     {{-- Konten (CKEditor) --}}
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">Isi Berita</label>

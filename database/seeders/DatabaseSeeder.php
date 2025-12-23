@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\User; // <-- IMPORT User
-use Illuminate\Support\Facades\Hash; // <-- IMPORT Hash
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,15 +13,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Buat User Admin
-        // Kita pakai create() agar lebih aman
-        User::create([
-            'name' => 'Admin KI Kalsel',
-            'email' => 'admin@kalsel.com',
-            'password' => Hash::make('password123') // Gunakan Hash::make
-        ]);
-
-        // 2. Panggil Seeder Halaman
+        // 1. Buat User Admin hanya jika belum ada (Mencegah Error Duplikasi)
+        $adminEmail = 'admin@kalsel.com';
+        
+        $admin = User::firstOrCreate(
+            ['email' => $adminEmail], // Kriteria pencarian: cari berdasarkan email
+            [
+                'name' => 'Admin KI Kalsel',
+                'password' => Hash::make('password123') // Hanya diisi jika user baru dibuat
+            ]
+        );
+        
+        // 2. Panggil Seeder Halaman (PageSeeder)
+        // Seeder ini akan memastikan data halaman statis Anda dimasukkan.
         $this->call([
             PageSeeder::class,
         ]);

@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\ImageUploadController;
+use App\Http\Controllers\Frontend\KontakController;
+use App\Http\Controllers\AgendaController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -27,6 +30,9 @@ Route::get('/berita/{slug}', [HalamanController::class, 'detailBerita'])->name('
 // 👇 PERBAIKAN: SATU RUTE UNTUK SEMUA BERITA (INDEX + FILTER + SEARCH) 👇
 Route::get('/berita', [HalamanController::class, 'beritaIndex'])->name('berita.index');
 
+// Tambahkan rute ini untuk halaman Kontak
+Route::get('/kontak', [KontakController::class, 'index'])->name('kontak');
+
 // === GRUP RUTE UNTUK MENU PROFIL ===
 Route::prefix('profil')->name('profil.')->group(function () {
     Route::get('/profil-komisioner', [HalamanController::class, 'profilKomisioner'])->name('profil-komisioner');
@@ -43,6 +49,7 @@ Route::prefix('agenda')->name('agenda.')->group(function () {
     Route::get('/agenda-komisioner', [HalamanController::class, 'agendaKomisioner'])->name('agenda-komisioner');
     Route::get('/jadwal-sidang', [HalamanController::class, 'jadwalSidang'])->name('jadwal-sidang');
 });
+
 
 // === GRUP RUTE UNTUK MENU LAPORAN ===
 Route::prefix('laporan')->name('laporan.')->group(function () {
@@ -108,5 +115,23 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
+Route::get('/kontak', function () {
+    return view('frontend.kontak'); // Ganti 'frontend.kontak' dengan path view Kontak Anda
+})->name('kontak');
 require __DIR__.'/auth.php';
+
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+
+    Route::resource('agendas', AgendaController::class);
+
+    // ===== EXPORT =====
+    Route::get('agendas-export/pdf', [AgendaController::class, 'exportPdf'])
+        ->name('agendas.export.pdf');
+
+    Route::get('agendas-export/excel', [AgendaController::class, 'exportExcel'])
+        ->name('agendas.export.excel');
+});
+
+// Letakkan ini di baris terakhir file routes/web.php
+Route::get('/{slug}', [HalamanController::class, 'showPage'])->name('halaman.dinamis');
+Route::get('/halaman/{slug}', [App\Http\Controllers\HalamanController::class, 'renderDinamis'])->name('halaman.custom');
