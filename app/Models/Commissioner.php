@@ -17,8 +17,11 @@ class Commissioner extends Model
     protected $fillable = [
         'name',
         'position',
-        'photo_path',
-        'bio',
         'order',
+        'bio',
+        'photo_path',
+        'photo_secondary',
+        'slug',
     ];
+
 }

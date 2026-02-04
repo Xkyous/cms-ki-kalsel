@@ -6,6 +6,7 @@ use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\ImageUploadController;
 use App\Http\Controllers\Frontend\KontakController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\Frontend\CommissionerController as FrontendCommissionerController;
 
 
 /*
@@ -85,6 +86,14 @@ Route::prefix('informasi-publik')->name('informasi-publik.')->group(function () 
 // Rute Galeri
 Route::get('/galeri', [HalamanController::class, 'galeri'])->name('galeri.index');
 
+// daftar komisioner
+Route::get('/profil/komisioner', [FrontendCommissionerController::class, 'index'])
+    ->name('commissioner.index');
+
+// detail komisioner
+Route::get('/profil/komisioner/{slug}', 
+    [FrontendCommissionerController::class, 'show']
+)->name('commissioner.detail');
 
 // ================================================
 // RUTE ADMIN (BACKEND)
@@ -103,6 +112,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('galleries', \App\Http\Controllers\GalleryController::class);
 
     Route::post('/upload-image', [ImageUploadController::class, 'store'])->name('upload.image');
+
 });
 
 // Rute Bawaan Breeze
@@ -120,18 +130,52 @@ Route::get('/kontak', function () {
 })->name('kontak');
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
 
-    Route::resource('agendas', AgendaController::class);
+        Route::resource('pages', \App\Http\Controllers\PageController::class);
 
-    // ===== EXPORT =====
-    Route::get('agendas-export/pdf', [AgendaController::class, 'exportPdf'])
-        ->name('agendas.export.pdf');
+        Route::get('/pages/{page}/hero', 
+            [\App\Http\Controllers\PageController::class, 'editHero']
+        )->name('pages.hero.edit');
 
-    Route::get('agendas-export/excel', [AgendaController::class, 'exportExcel'])
-        ->name('agendas.export.excel');
-});
+        Route::put('/pages/{page}/hero', 
+            [\App\Http\Controllers\PageController::class, 'updateHero']
+        )->name('pages.hero.update');
+
+        Route::resource('documents', \App\Http\Controllers\DocumentController::class);
+        Route::resource('agendas', \App\Http\Controllers\AgendaController::class);
+        Route::resource('commissioners', \App\Http\Controllers\CommissionerController::class);
+        Route::resource('news', \App\Http\Controllers\NewsController::class);
+        Route::resource('galleries', \App\Http\Controllers\GalleryController::class);
+
+        Route::post('/upload-image', 
+            [ImageUploadController::class, 'store']
+        )->name('upload.image');
+
+        // ================= EXPORT PDF =================
+        Route::get(
+            'agendas-export/pdf',
+            [AgendaController::class, 'exportPdf']
+        )->name('agendas.export.pdf');
+
+        Route::get(
+            'news-export/pdf',
+            [\App\Http\Controllers\NewsController::class, 'exportPdf']
+        )->name('news.export.pdf');
+
+    });
+
+
 
 // Letakkan ini di baris terakhir file routes/web.php
-Route::get('/{slug}', [HalamanController::class, 'showPage'])->name('halaman.dinamis');
-Route::get('/halaman/{slug}', [App\Http\Controllers\HalamanController::class, 'renderDinamis'])->name('halaman.custom');
+Route::get('/halaman/{slug}', 
+    [HalamanController::class, 'renderDinamis']
+)->name('halaman.custom');
+
+Route::get('/{slug}', [HalamanController::class, 'showPage'])
+    ->where('slug', '^(?!profil|admin|agenda|laporan).*$')
+    ->name('halaman.dinamis');
+

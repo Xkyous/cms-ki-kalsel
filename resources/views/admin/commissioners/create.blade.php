@@ -49,10 +49,23 @@
                             <p class="text-xs text-gray-500 mt-1">Angka lebih kecil akan tampil lebih dulu.</p>
                         </div>
 
-                        {{-- Foto --}}
+                        {{-- Foto Utama --}}
                         <div class="mb-4">
-                            <label for="photo" class="block text-sm font-medium text-gray-700">Upload Foto</label>
+                            <label for="photo" class="block text-sm font-medium text-gray-700">
+                                Foto Utama
+                            </label>
                             <input type="file" name="photo" id="photo" class="mt-1 block w-full" required>
+                        </div>
+
+                        {{-- Foto Tambahan (Opsional) --}}
+                        <div class="mb-4">
+                            <label for="photo_secondary" class="block text-sm font-medium text-gray-700">
+                                Foto Tambahan (Opsional)
+                            </label>
+                            <input type="file" name="photo_secondary" id="photo_secondary" class="mt-1 block w-full">
+                            <p class="text-xs text-gray-500 mt-1">
+                                Bisa dikosongkan
+                            </p>
                         </div>
 
                         {{-- Bio (Opsional) --}}

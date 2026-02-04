@@ -17,8 +17,18 @@
 
             {{-- ================= FILTER AGENDA ================= --}}
             <form method="GET" class="bg-white p-4 rounded-lg shadow mb-8">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
 
+                    {{-- CARI JUDUL --}}
+                    <div>
+                        <label class="text-sm text-gray-600">Judul</label>
+                        <input type="text" name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Cari judul agenda..."
+                               class="w-full mt-1 rounded-md border-gray-300">
+                    </div>
+
+                    {{-- TANGGAL --}}
                     <div>
                         <label class="text-sm text-gray-600">Tanggal</label>
                         <input type="date" name="tanggal"
@@ -26,6 +36,7 @@
                                class="w-full mt-1 rounded-md border-gray-300">
                     </div>
 
+                    {{-- BULAN --}}
                     <div>
                         <label class="text-sm text-gray-600">Bulan</label>
                         <select name="bulan" class="w-full mt-1 rounded-md border-gray-300">
@@ -38,6 +49,7 @@
                         </select>
                     </div>
 
+                    {{-- TAHUN --}}
                     <div>
                         <label class="text-sm text-gray-600">Tahun</label>
                         <select name="tahun" class="w-full mt-1 rounded-md border-gray-300">
@@ -50,6 +62,7 @@
                         </select>
                     </div>
 
+                    {{-- BUTTON --}}
                     <div class="flex gap-2">
                         <button class="bg-indigo-600 text-white px-4 py-2 rounded-md w-full hover:bg-indigo-700">
                             Filter
@@ -59,13 +72,14 @@
                             Reset
                         </a>
                     </div>
+
                 </div>
             </form>
 
             {{-- ================= CARD ================= --}}
             <div class="bg-white rounded-lg shadow p-6">
 
-                <<div class="flex justify-between items-center mb-6">
+                <div class="flex justify-between items-center mb-6">
                     <h3 class="text-lg font-semibold text-gray-800">
                         Manajemen Agenda
                     </h3>

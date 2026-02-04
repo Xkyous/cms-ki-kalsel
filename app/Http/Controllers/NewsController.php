@@ -4,126 +4,219 @@ namespace App\Http\Controllers;
 
 use App\Models\News;
 use App\Models\Gallery;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class NewsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $news = News::orderBy('created_at', 'desc')->get();
+        $query = News::with('category');
+
+        // SEARCH JUDUL
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
+
+        // FILTER TANGGAL
+        if ($request->filled('date')) {
+            $query->whereDate('created_at', $request->date);
+        }
+
+        // FILTER BULAN
+        if ($request->filled('month')) {
+            $query->whereMonth('created_at', $request->month);
+        }
+
+        // FILTER TAHUN
+        if ($request->filled('year')) {
+            $query->whereYear('created_at', $request->year);
+        }
+
+        $news = $query->latest()->paginate(10)->withQueryString();
+
         return view('admin.news.index', compact('news'));
     }
 
+
     public function create()
     {
-        return view('admin.news.create');
+        $categories = Category::orderBy('name')->get();
+        return view('admin.news.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required',
-            'category' => 'required|string',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'attachment' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,zip|max:10240', // Maks 10MB
+            'title'        => 'required|string|max:255',
+            'content'      => 'required',
+            'category_id'  => 'required|exists:categories,id',
+            'image'        => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'attachment'   => 'nullable|mimes:pdf,doc,docx,xls,xlsx,zip|max:10240',
         ]);
 
-        // 1. Upload Gambar Berita
+        // Upload gambar berita
         $imagePath = $request->file('image')->store('news_images', 'public');
 
-        // 2. Upload Lampiran (Jika ada)
+        // Upload lampiran
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('news_attachments', 'public');
+            $attachmentPath = $request->file('attachment')
+                ->store('news_attachments', 'public');
         }
 
-        $slug = Str::slug($request->input('title'));
-
-        // 3. Simpan Berita
-        News::create([
-            'title' => $request->input('title'),
-            'slug' => $slug,
-            'content' => $request->input('content'),
-            'category' => $request->input('category'),
-            'image_path' => $imagePath,
-            'attachment_path' => $attachmentPath, // Simpan path file
+        // Simpan berita
+        $news = News::create([
+            'title'            => $request->title,
+            'slug'             => Str::slug($request->title),
+            'content'          => $request->content,
+            'category_id'      => $request->category_id,
+            'image_path'       => $imagePath,
+            'attachment_path'  => $attachmentPath,
         ]);
 
-        // FITUR OTOMATIS KE GALERI
-        $galleryFilename = 'copy_' . basename($imagePath);
-        $galleryPath = 'galleries/' . $galleryFilename;
+        // === OTOMATIS MASUK GALERI ===
+        $galleryPath = 'galleries/' . basename($imagePath);
         Storage::disk('public')->copy($imagePath, $galleryPath);
 
         Gallery::create([
-            'title' => $request->input('title'),
-            'description' => 'Dokumentasi dari Berita: ' . $request->input('title'),
-            'image_path' => $galleryPath,
+            'title'       => $news->title,
+            'category_id' => $news->category_id,
+            'description' => 'Dokumentasi dari Berita: ' . $news->title,
+            'image_path'  => $galleryPath,
         ]);
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diterbitkan!');
+        return redirect()
+            ->route('admin.news.index')
+            ->with('success', 'Berita berhasil diterbitkan!');
     }
 
     public function edit(News $news)
     {
-        return view('admin.news.edit', compact('news'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.news.edit', compact('news', 'categories'));
     }
 
     public function update(Request $request, News $news)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required',
-            'category' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'attachment' => 'nullable|mimes:pdf,doc,docx,xls,xlsx,zip|max:10240',
+            'title'        => 'required|string|max:255',
+            'content'      => 'required',
+            'category_id'  => 'required|exists:categories,id',
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'attachment'   => 'nullable|mimes:pdf,doc,docx,xls,xlsx,zip|max:10240',
         ]);
 
         $dataToUpdate = [
-            'title' => $request->input('title'),
-            'slug' => Str::slug($request->input('title')),
-            'content' => $request->input('content'),
-            'category' => $request->input('category'),
+            'title'       => $request->title,
+            'slug'        => Str::slug($request->title),
+            'content'     => $request->content,
+            'category_id' => $request->category_id,
         ];
 
-        // Update Gambar
+        // Update gambar berita
         if ($request->hasFile('image')) {
             if ($news->image_path) {
                 Storage::disk('public')->delete($news->image_path);
             }
-            $dataToUpdate['image_path'] = $request->file('image')->store('news_images', 'public');
+            $dataToUpdate['image_path'] =
+                $request->file('image')->store('news_images', 'public');
         }
 
-        // Update Lampiran
+        // Update lampiran
         if ($request->hasFile('attachment')) {
-            // Hapus lampiran lama jika ada
             if ($news->attachment_path) {
                 Storage::disk('public')->delete($news->attachment_path);
             }
-            $dataToUpdate['attachment_path'] = $request->file('attachment')->store('news_attachments', 'public');
+            $dataToUpdate['attachment_path'] =
+                $request->file('attachment')->store('news_attachments', 'public');
         }
 
         $news->update($dataToUpdate);
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diperbarui!');
+        // 🔥 Sinkron kategori galeri
+        Gallery::where('title', $news->title)
+            ->update([
+                'category_id' => $request->category_id
+            ]);
+
+        return redirect()
+            ->route('admin.news.index')
+            ->with('success', 'Berita berhasil diperbarui!');
     }
 
     public function destroy(News $news)
     {
-        // Hapus Gambar
         if ($news->image_path) {
             Storage::disk('public')->delete($news->image_path);
         }
-        
-        // Hapus Lampiran
+
         if ($news->attachment_path) {
             Storage::disk('public')->delete($news->attachment_path);
         }
 
+        // Hapus galeri terkait
+        Gallery::where('title', $news->title)->delete();
+
         $news->delete();
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil dihapus.');
+        return redirect()
+            ->route('admin.news.index')
+            ->with('success', 'Berita berhasil dihapus.');
     }
+
+    public function exportPdf(Request $request)
+    {
+        $query = News::with('category');
+
+        // SEARCH JUDUL
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
+
+        // FILTER TANGGAL
+        if ($request->filled('tanggal')) {
+            $query->whereDate('created_at', $request->tanggal);
+        }
+
+        // FILTER BULAN
+        if ($request->filled('bulan')) {
+            $query->whereMonth('created_at', $request->bulan);
+        }
+
+        // FILTER TAHUN
+        if ($request->filled('tahun')) {
+            $query->whereYear('created_at', $request->tahun);
+        }
+
+        $news = $query->orderBy('created_at', 'desc')->get();
+
+        // ⬇️ INI YANG KURANG
+        $filterInfo = [
+            'tanggal' => $request->tanggal,
+            'bulan'   => $request->bulan,
+            'tahun'   => $request->tahun,
+            'cetak'   => now()->translatedFormat('d F Y'),
+        ];
+
+        $pdf = Pdf::loadView(
+            'admin.news.export_pdf',
+            compact('news', 'filterInfo')
+        )->setPaper('A4', 'landscape');
+
+        // ⬇️ DOWNLOAD
+        if ($request->has('download')) {
+            return $pdf->download('laporan-berita.pdf');
+        }
+
+        // 👁️ PREVIEW (DEFAULT)
+        return $pdf->stream('laporan-berita.pdf');
+    }
+
+
 }

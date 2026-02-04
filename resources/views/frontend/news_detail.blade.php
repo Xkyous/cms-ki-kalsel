@@ -1,6 +1,6 @@
 <x-frontend-layout :page_title="$news->title">
 
-    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+    <div class="bg-gray-100 overflow-hidden shadow-sm sm:rounded-lg">
         {{-- Gambar Utama (Full Width) --}}
         @if($news->image_path)
             <div class="w-full h-96 bg-gray-200">
@@ -10,12 +10,36 @@
 
         <div class="p-6 md:p-12 text-gray-900 max-w-4xl mx-auto">
 
-            {{-- Kategori & Tanggal --}}
-            <div class="flex items-center space-x-4 text-sm text-gray-500 mb-4">
-                <span class="bg-red-100 text-red-800 px-2 py-1 rounded font-bold uppercase text-xs">
-                    {{ $news->category }}
-                </span>
-                <span>{{ $news->created_at->format('d F Y, H:i') }} WITA</span>
+            {{-- INFO META BERITA --}}
+            <div class="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                {{-- KATEGORI --}}
+                <div class="bg-gray-50 border rounded-lg p-4">
+                    <p class="text-xs text-gray-500 font-semibold uppercase mb-1">
+                        Kategori
+                    </p>
+
+                    @if($news->category)
+                        <p class="text-sm font-bold text-indigo-700">
+                            {{ $news->category->name }}
+                        </p>
+                    @else
+                        <p class="text-sm font-semibold text-gray-500">
+                            Tanpa Kategori
+                        </p>
+                    @endif
+                </div>
+
+                {{-- TANGGAL PUBLIKASI --}}
+                <div class="bg-gray-50 border rounded-lg p-4">
+                    <p class="text-xs text-gray-500 font-semibold uppercase mb-1">
+                        Tanggal Publikasi
+                    </p>
+                    <p class="text-sm font-bold text-gray-700">
+                        {{ $news->created_at->format('d F Y, H:i') }} WITA
+                    </p>
+                </div>
+
             </div>
 
             {{-- Judul Berita --}}

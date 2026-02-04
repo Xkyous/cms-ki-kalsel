@@ -125,7 +125,7 @@
                                     </div>
                                     <div class="p-4">
                                         {{-- PERBAIKAN: Mengubah warna kategori dan link menjadi indigo --}}
-                                        <span class="text-xs font-bold text-indigo-700 uppercase">{{ $news->category }}</span>
+                                        <span class="text-xs font-bold text-indigo-700 uppercase">{{ $news->category->name ?? 'Tanpa Kategori' }}</span>
                                         <h3 class="text-lg font-bold mt-1 text-gray-900 line-clamp-2 hover:text-indigo-700 transition">
                                             <a href="{{ route('berita.detail', $news->slug) }}">{{ $news->title }}</a>
                                         </h3>
@@ -156,6 +156,9 @@
                                     </div>
                                     <div class="p-4">
                                          {{-- PERBAIKAN: Mengubah warna link menjadi indigo --}}
+                                        <span class="text-xs font-bold text-indigo-700 uppercase">
+                                            {{ $news->category->name ?? 'Tanpa Kategori' }}
+                                        </span>
                                         <h3 class="text-lg font-bold mt-1 text-gray-900 line-clamp-2 hover:text-indigo-700 transition">
                                             <a href="{{ route('berita.detail', $news->slug) }}">{{ $news->title }}</a>
                                         </h3>
@@ -186,6 +189,9 @@
                                     </div>
                                     <div class="p-4">
                                          {{-- PERBAIKAN: Mengubah warna link menjadi indigo --}}
+                                        <span class="text-xs font-bold text-indigo-700 uppercase">
+                                            {{ $news->category->name ?? 'Tanpa Kategori' }}
+                                        </span>
                                         <h3 class="text-lg font-bold mt-1 text-gray-900 line-clamp-2 hover:text-indigo-700 transition">
                                             <a href="{{ route('berita.detail', $news->slug) }}">{{ $news->title }}</a>
                                         </h3>

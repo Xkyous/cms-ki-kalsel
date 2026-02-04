@@ -9,6 +9,8 @@ use App\Models\Agenda;
 use App\Models\Commissioner;
 use App\Models\News;
 use App\Models\Gallery;
+use App\Models\Category;
+
 
 class HalamanController extends Controller
 {
@@ -33,9 +35,26 @@ class HalamanController extends Controller
         $latestAgendas = Agenda::orderBy('start_time', 'desc')->take(3)->get();
         $latestDocuments = Document::orderBy('created_at', 'desc')->take(3)->get();
 
-        $allNews = News::latest()->take(6)->get();
-        $kegiatanNews = News::where('category', 'LIKE', '%kegiatan%')->latest()->take(6)->get();
-        $sidangNews = News::where('category', 'LIKE', '%sidang%')->latest()->take(6)->get();
+        $allNews = News::with('category')
+        ->latest()
+        ->take(6)
+        ->get();
+
+        $kegiatanNews = News::with('category')
+            ->whereHas('category', function ($q) {
+                $q->where('slug', 'berita-kegiatan');
+            })
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $sidangNews = News::with('category')
+            ->whereHas('category', function ($q) {
+                $q->where('slug', 'berita-sidang');
+            })
+            ->latest()
+            ->take(6)
+            ->get();
 
         return view('frontend.beranda', [
             'heroPage' => $heroPage,
@@ -44,20 +63,38 @@ class HalamanController extends Controller
             'allNews' => $allNews,
             'kegiatanNews' => $kegiatanNews,
             'sidangNews' => $sidangNews,
-            'page_title' => 'Beranda'
+            'page_title' => 'Beranda',
         ]);
     }
 
     public function beritaIndex(Request $request)
     {
-        $query = News::latest();
-        if ($request->has('kategori') && $request->kategori != '') $query->where('category', 'LIKE', '%' . $request->kategori . '%');
-        if ($request->has('tahun') && $request->tahun != '') $query->whereYear('created_at', $request->tahun);
-        if ($request->has('search') && $request->search != '') $query->where('title', 'LIKE', '%' . $request->search . '%');
+        $categories = Category::orderBy('name')->get(); // ⬅️ WAJIB
+
+        $query = News::with('category')->latest();
+
+        if ($request->filled('kategori')) {
+            $query->where('category_id', $request->kategori);
+        }
+
+        if ($request->filled('tahun')) {
+            $query->whereYear('created_at', $request->tahun);
+        }
+
+        if ($request->filled('search')) {
+            $query->where('title', 'LIKE', '%' . $request->search . '%');
+        }
+
         $allNews = $query->paginate(9);
 
-        return view('frontend.news_index', ['allNews' => $allNews, 'page_title' => 'Berita & Kegiatan']);
+        return view('frontend.news_index', [
+            'allNews' => $allNews,
+            'categories' => $categories, // ⬅️ INI KUNCI
+            'page_title' => 'Berita & Kegiatan'
+        ]);
     }
+
+
 
     // Tambahkan di dalam HalamanController
     public function renderDinamis($slug)

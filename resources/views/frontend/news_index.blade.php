@@ -22,9 +22,12 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
                         <select name="kategori" class="w-full border-gray-300 rounded-md text-sm focus:ring-red-500 focus:border-red-500">
                             <option value="">Semua Kategori</option>
-                            <option value="kegiatan" {{ request('kategori') == 'kegiatan' ? 'selected' : '' }}>Berita Kegiatan</option>
-                            <option value="sidang" {{ request('kategori') == 'sidang' ? 'selected' : '' }}>Berita Sidang</option>
-                            <option value="umum" {{ request('kategori') == 'umum' ? 'selected' : '' }}>Berita Umum</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}"
+                                    {{ request('kategori') == $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -64,7 +67,7 @@
                             @endif
                             <div class="absolute top-2 left-2">
                                 <span class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded uppercase shadow-sm">
-                                    {{ $news->category }}
+                                    {{ $news->category->name ?? 'Tanpa Kategori' }}
                                 </span>
                             </div>
                         </div>

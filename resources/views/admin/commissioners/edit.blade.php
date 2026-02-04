@@ -52,6 +52,34 @@
                             <p class="text-xs text-gray-500 mt-1">Kosongkan jika tidak ingin mengganti foto.</p>
                         </div>
 
+                        {{-- Foto Secondary (Opsional) --}}
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">
+                                Foto Secondary (Opsional)
+                            </label>
+
+                            {{-- Preview jika ada --}}
+                            @if($commissioner->photo_secondary)
+                                <div class="mt-2 flex items-center gap-4">
+                                    <img src="{{ Storage::url($commissioner->photo_secondary) }}"
+                                         class="h-20 w-20 object-cover rounded border">
+                                
+                                    {{-- Checkbox hapus --}}
+                                    <label class="inline-flex items-center text-sm text-red-600">
+                                        <input type="checkbox" name="delete_photo_secondary" value="1"
+                                               class="rounded border-gray-300 mr-2">
+                                        Hapus foto secondary
+                                    </label>
+                                </div>
+                            @endif
+                            
+                            {{-- Upload ganti --}}
+                            <input type="file" name="photo_secondary" class="mt-2 block w-full">
+                            <p class="text-xs text-gray-500 mt-1">
+                                Kosongkan jika tidak ingin mengganti.
+                            </p>
+                        </div>
+
                         {{-- Bio (Opsional) --}}
                         <div class="mb-4">
                             <label for="bio" class="block text-sm font-medium text-gray-700">Biografi Singkat (Opsional)</label>

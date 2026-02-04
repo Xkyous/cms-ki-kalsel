@@ -16,6 +16,10 @@ return new class extends Migration
             $table->string('title');        // Judul Foto/Album
             $table->text('description')->nullable(); // Deskripsi Singkat (Boleh Kosong)
             $table->string('image_path');   // Lokasi File Gambar
+            $table->foreignId('category_id')
+                  ->nullable()
+                  ->constrained('gallery_categories')
+                  ->nullOnDelete();
             $table->timestamps();
         });
     }

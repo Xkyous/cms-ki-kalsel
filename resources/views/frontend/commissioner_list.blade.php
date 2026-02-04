@@ -71,13 +71,17 @@
                             </p>
 
                             @if ($commissioner->bio)
-                                <div class="text-gray-700 leading-relaxed text-base prose max-w-none">
-                                    {{-- Menggunakan prose class di sini untuk format text --}}
-                                    {!! nl2br(e($commissioner->bio)) !!}
-                                </div>
-                            @else
-                                <p class="text-sm text-gray-400 italic">Tidak ada deskripsi tambahan.</p>
+                                <p class="text-gray-700 text-base leading-relaxed line-clamp-4">
+                                    {{ Str::limit(strip_tags($commissioner->bio), 220) }}
+                                </p>
                             @endif
+                            <div class="mt-6">
+                                <a href="{{ route('commissioner.detail', $commissioner->slug) }}"
+                                    class="inline-flex items-center mt-6 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                                        Detail Lengkap
+                                </a>
+                            </div>
+
 
                         </div>
                     </div>

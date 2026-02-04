@@ -11,7 +11,13 @@ class Gallery extends Model
 
     protected $fillable = [
         'title',
+        'category_id',
         'description',
-        'image_path'
+        'image_path',
     ];
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
 }

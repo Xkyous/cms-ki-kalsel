@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('content'); // Isi berita
-            $table->string('category'); // 'kegiatan', 'sidang', 'umum'
+            $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete(); // 'kegiatan', 'sidang', 'umum'
             $table->string('image_path')->nullable(); // Foto berita
             $table->timestamps();
         });

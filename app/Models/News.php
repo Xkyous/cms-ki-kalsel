@@ -23,7 +23,7 @@ class News extends Model
         'title',        // Judul Berita
         'slug',         // URL cantik (contoh: judul-berita-hari-ini)
         'content',      // Isi berita (dari CKEditor)
-        'category',     // Kategori: 'kegiatan', 'sidang', 'terbaru'
+        'category_id',     // Kategori: 'kegiatan', 'sidang', 'terbaru'
         'image_path',   // Path/lokasi file gambar thumbnail
         'attachment_path', // Tambahkan ini
     ];
@@ -35,5 +35,9 @@ class News extends Model
     public function getRouteKeyName()
     {
         return 'slug';
+    }
+    public function category()
+    {
+        return $this->belongsTo(\App\Models\Category::class);
     }
 }

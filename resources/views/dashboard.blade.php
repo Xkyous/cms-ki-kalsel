@@ -112,11 +112,11 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
-                                @forelse(\App\Models\News::latest()->take(5)->get() as $n)
+                                @forelse(\App\Models\News::with('category')->latest()->take(5)->get() as $n)
                                 <tr class="hover:bg-gray-50 transition">
                                     <td class="px-6 py-4 text-sm text-gray-700 font-medium">{{ Str::limit($n->title, 40) }}</td>
                                     <td class="px-6 py-4">
-                                        <span class="px-2 py-1 bg-red-50 text-red-600 text-[10px] font-bold rounded uppercase">{{ $n->category }}</span>
+                                        <span class="px-2 py-1 bg-red-50 text-red-600 text-[10px] font-bold rounded uppercase">{{ $n->category->name ?? 'Tanpa Kategori' }}</span>
                                     </td>
                                     <td class="px-6 py-4 text-xs text-gray-400 text-right">{{ $n->created_at->diffForHumans() }}</td>
                                 </tr>

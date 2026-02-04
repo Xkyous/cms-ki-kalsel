@@ -6,6 +6,7 @@ use App\Models\Agenda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Str;
 
 class AgendaController extends Controller
 {
@@ -17,6 +18,11 @@ class AgendaController extends Controller
     public function index(Request $request)
     {
         $query = Agenda::query();
+        
+        // ================= CARI JUDUL =================
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
 
         if ($request->filled('tanggal')) {
             $query->whereDate('start_time', $request->tanggal);
@@ -188,6 +194,11 @@ class AgendaController extends Controller
     public function exportPdf(Request $request)
     {
         $query = Agenda::query();
+
+        // ================= CARI JUDUL =================
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
 
         if ($request->filled('tanggal')) {
             $query->whereDate('start_time', $request->tanggal);

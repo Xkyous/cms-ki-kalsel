@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Document; // <-- IMPORT MODEL
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage; // <-- IMPORT Storage
+use Illuminate\Support\Str;
 
 class DocumentController extends Controller
 {

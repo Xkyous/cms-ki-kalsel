@@ -32,7 +32,7 @@
                 </div>
 
                 <div class="flex items-end gap-2">
-                    <button class="bg-red-600 text-white px-4 py-2 rounded-md w-full hover:bg-red-700">
+                    <button class="bg-indigo-600 text-white px-4 py-2 rounded-md w-full hover:bg-indigo-700">
                         Filter
                     </button>
                     <a href="{{ url()->current() }}"
@@ -52,10 +52,10 @@
             @else
                 <div class="space-y-5">
                     @foreach ($agendas as $agenda)
-                        <div class="border-l-4 border-red-600 bg-gray-50 p-5 rounded-lg hover:shadow transition">
+                        <div class="border-l-4 border-indigo-600 bg-gray-50 p-5 rounded-lg hover:shadow transition">
 
                             <div class="flex justify-between items-start">
-                                <h2 class="text-lg font-semibold text-red-700">
+                                <h2 class="text-lg font-semibold text-indigo-700">
                                     {{ $agenda->title }}
                                 </h2>
 
@@ -79,7 +79,7 @@
                                 <div class="mt-3">
                                     <a href="{{ asset('storage/'.$agenda->file_path) }}"
                                        target="_blank"
-                                       class="text-red-600 text-sm underline">
+                                       class="text-indigo-600 text-sm underline">
                                         📎 Lihat / Unduh Berkas Sidang
                                     </a>
                                 </div>
